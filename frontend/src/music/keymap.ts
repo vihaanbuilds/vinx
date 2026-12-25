@@ -23,4 +23,10 @@ export const DRUM_KEY_MAP: Record<string, DrumId> = {
   '4': 'hatOpen',
   '5': 'clap',
   '6': 'rim',
+  '7': 'tomLow',
+  '8': 'tomHigh',
+  '9': 'crash',
+  '0': 'ride',
+  '-': 'shaker',
+  '=': 'cowbell',
 }

@@ -93,14 +93,18 @@ export function generateIntoProject(project: Project, options: GenerateOptions):
   if (wants('bass') || options.target === 'full') writeBass(next, progression, options.genre, energy)
   if (wants('lead') || options.target === 'full') writeLead(next, progression, options.genre, energy)
 
-  applyGenreVoices(next, options.genre)
+  // Regenerating one part must not undo the sounds picked for the others.
+  if (options.target === 'full') applyGenreVoices(next, options.genre)
   return next
 }
+
+/** Other drums are left for the user to program. */
+const GENERATED_DRUMS: DrumId[] = ['kick', 'snare', 'hatClosed', 'hatOpen', 'clap', 'rim']
 
 function writeDrums(project: Project, genre: Genre, energy: number): void {
   const steps = project.steps
   for (const track of project.tracks) {
-    if (track.kind !== 'drum' || !track.drumId) continue
+    if (!track.drumId || !GENERATED_DRUMS.includes(track.drumId)) continue
     track.drumSteps = emptyDrumSteps(steps)
   }
 
@@ -197,7 +201,7 @@ function writeDrums(project: Project, genre: Genre, energy: number): void {
 }
 
 function writeChords(project: Project, progression: number[], genre: Genre, energy: number): void {
-  const track = project.tracks.find((item) => item.role === 'chords')
+  const track = project.tracks.find((item) => !item.custom && item.role === 'chords')
   if (!track) return
   const steps = project.steps
   const events = emptyMelodicSteps(steps)
@@ -215,7 +219,7 @@ function writeChords(project: Project, progression: number[], genre: Genre, ener
 }
 
 function writeBass(project: Project, progression: number[], genre: Genre, energy: number): void {
-  const track = project.tracks.find((item) => item.role === 'bass')
+  const track = project.tracks.find((item) => !item.custom && item.role === 'bass')
   if (!track) return
   const steps = project.steps
   const events = emptyMelodicSteps(steps)
@@ -245,7 +249,7 @@ function writeBass(project: Project, progression: number[], genre: Genre, energy
 }
 
 function writeLead(project: Project, progression: number[], genre: Genre, energy: number): void {
-  const track = project.tracks.find((item) => item.role === 'lead')
+  const track = project.tracks.find((item) => !item.custom && item.role === 'lead')
   if (!track) return
   const steps = project.steps
   const events = emptyMelodicSteps(steps)
@@ -288,9 +292,9 @@ function buildMotif(key: KeyName, scale: ScaleName, progression: number[], genre
 }
 
 function applyGenreVoices(project: Project, genre: Genre): void {
-  const bass = project.tracks.find((track) => track.role === 'bass')
-  const lead = project.tracks.find((track) => track.role === 'lead')
-  const chords = project.tracks.find((track) => track.role === 'chords')
+  const bass = project.tracks.find((track) => !track.custom && track.role === 'bass')
+  const lead = project.tracks.find((track) => !track.custom && track.role === 'lead')
+  const chords = project.tracks.find((track) => !track.custom && track.role === 'chords')
   if (bass) bass.voice = genre === 'trap' || genre === 'house' ? 'saw' : genre === 'lofi' ? 'square' : 'saw'
   if (lead) {
     lead.voice = genre === 'ambient' ? 'fmBell' : genre === 'lofi' ? 'pluck' : genre === 'synthwave' ? 'saw' : 'pluck'

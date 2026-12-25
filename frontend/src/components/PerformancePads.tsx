@@ -8,6 +8,12 @@ const DRUM_PADS: { id: DrumId; label: string; key: string; color: string }[] = [
   { id: 'hatOpen', label: 'Hat O', key: '4', color: '#c6f54a' },
   { id: 'clap', label: 'Clap', key: '5', color: '#3dffe0' },
   { id: 'rim', label: 'Rim', key: '6', color: '#4dc3ff' },
+  { id: 'tomLow', label: 'Tom L', key: '7', color: '#c2410c' },
+  { id: 'tomHigh', label: 'Tom H', key: '8', color: '#fb923c' },
+  { id: 'crash', label: 'Crash', key: '9', color: '#fde68a' },
+  { id: 'ride', label: 'Ride', key: '0', color: '#d9f99d' },
+  { id: 'shaker', label: 'Shaker', key: '-', color: '#86efac' },
+  { id: 'cowbell', label: 'Cowbell', key: '=', color: '#93c5fd' },
 ]
 
 const WHITE_OFFSETS = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23, 24]
@@ -44,15 +50,15 @@ export function PerformancePads({ keyName, scale, octave, onOctave, onDrum, onNo
       <div>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-semibold uppercase tracking-[0.22em] text-[#9a9aa6]">Drum Pads</h2>
-          <span className="text-xs text-[#8d8d98]">Keys 1-6</span>
+          <span className="text-xs text-[#8d8d98]">Keys 1-0, -, =</span>
         </div>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-4 gap-2">
           {DRUM_PADS.map((pad) => (
             <button
               key={pad.id}
               type="button"
               onClick={() => onDrum(pad.id)}
-              className="flex h-20 flex-col items-center justify-center rounded-2xl text-sm font-semibold text-black"
+              className="flex h-20 flex-col items-center justify-center rounded-2xl text-xs font-semibold text-black"
               style={{ background: pad.color, boxShadow: `0 0 18px ${pad.color}55` }}
             >
               {pad.label}

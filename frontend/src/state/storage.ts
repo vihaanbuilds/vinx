@@ -1,3 +1,4 @@
+import { addMissingDrums } from '../music/defaults.ts'
 import type { Project } from '../types.ts'
 
 const PROJECT_KEY = 'trax-studio-project-v1'
@@ -14,7 +15,7 @@ export function loadProjectLocal(): Project | null {
   try {
     const parsed = JSON.parse(raw) as Project
     if (parsed?.version !== 1 || !Array.isArray(parsed.tracks)) return null
-    return parsed
+    return addMissingDrums(parsed)
   } catch {
     return null
   }
@@ -27,10 +28,10 @@ export function exportProjectJson(project: Project, stems: Record<string, string
 export function parseProjectJson(raw: string): { project: Project; stems: Record<string, string> } {
   const parsed = JSON.parse(raw) as { project?: Project; stems?: Record<string, string> } & Project
   if (parsed.project?.version === 1) {
-    return { project: parsed.project, stems: parsed.stems ?? {} }
+    return { project: addMissingDrums(parsed.project), stems: parsed.stems ?? {} }
   }
   if (parsed.version === 1 && Array.isArray(parsed.tracks)) {
-    return { project: parsed, stems: {} }
+    return { project: addMissingDrums(parsed), stems: {} }
   }
   throw new Error('This file is not a TRAX Studio project.')
 }

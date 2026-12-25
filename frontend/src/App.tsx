@@ -19,6 +19,8 @@ export default function App() {
       const target = event.target as HTMLElement | null
       if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return
       if (event.repeat) return
+      // Leave browser shortcuts such as Cmd+- and Cmd+= (zoom) alone.
+      if (event.metaKey || event.ctrlKey || event.altKey) return
       const key = event.key.toLowerCase()
       if (key === ' ') {
         event.preventDefault()
@@ -138,6 +140,7 @@ export default function App() {
           onSelect={studio.setSelectedTrackId}
           onToggleDrum={studio.toggleDrumStep}
           onToggleNote={studio.toggleMelodicNote}
+          onAddInstrument={studio.addInstrument}
         />
 
         <Mixer
@@ -147,6 +150,7 @@ export default function App() {
           onMixer={studio.setMixer}
           onClear={(id) => void studio.clearTrack(id)}
           onVoice={studio.setVoice}
+          onRemove={studio.removeInstrument}
         />
 
         <PerformancePads
@@ -160,7 +164,7 @@ export default function App() {
 
         <footer className="flex flex-wrap items-center justify-between gap-2 px-1 pb-4 text-xs text-[#8d8d98]">
           <span>{studio.status}</span>
-          <span>Space play · R record · 1-6 drums · A-K keys · Z/X octave · autosaves locally</span>
+          <span>Space play · R record · 1-0 - = drums · A-K keys · Z/X octave · autosaves locally</span>
         </footer>
       </div>
 

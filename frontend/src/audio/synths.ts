@@ -1,5 +1,6 @@
 import { midiToFreq } from '../music/scales.ts'
 import type { SynthVoice } from '../types.ts'
+import { INSTRUMENTS } from './instruments.ts'
 
 export function playSynthNote(
   ctx: BaseAudioContext,
@@ -28,6 +29,8 @@ export function playSynthNote(
     case 'pluck':
       playFilteredOsc(ctx, dest, 'sawtooth', freq, time, Math.min(duration, 0.28), vel, 0.004, 0.12, 2400, 280)
       break
+    default:
+      INSTRUMENTS[voice]?.({ ctx, dest, freq, time, duration, vel })
   }
 }
 

@@ -1,7 +1,40 @@
-export const DRUM_IDS = ['kick', 'snare', 'hatClosed', 'hatOpen', 'clap', 'rim'] as const
+export const DRUM_IDS = [
+  'kick',
+  'snare',
+  'hatClosed',
+  'hatOpen',
+  'clap',
+  'rim',
+  'tomLow',
+  'tomHigh',
+  'crash',
+  'ride',
+  'shaker',
+  'cowbell',
+] as const
 export type DrumId = (typeof DRUM_IDS)[number]
 
-export const SYNTH_VOICES = ['saw', 'square', 'fmBell', 'warmPad', 'pluck'] as const
+export const SYNTH_VOICES = [
+  'saw',
+  'square',
+  'fmBell',
+  'warmPad',
+  'pluck',
+  'piano',
+  'electricPiano',
+  'organ',
+  'subBass',
+  'bass808',
+  'acidBass',
+  'nylonGuitar',
+  'strings',
+  'brass',
+  'flute',
+  'marimba',
+  'kalimba',
+  'supersaw',
+  'choir',
+] as const
 export type SynthVoice = (typeof SYNTH_VOICES)[number]
 
 export const SCALE_NAMES = [
@@ -64,6 +97,8 @@ export interface Track {
   drumId?: DrumId
   role?: MelodicRole
   voice?: SynthVoice
+  /** Added by the user. Can be removed, and Auto-Generate leaves it alone. */
+  custom?: boolean
   mixer: MixerState
   drumSteps?: DrumStep[]
   melodicSteps?: MelodicStep[]

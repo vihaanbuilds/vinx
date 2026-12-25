@@ -1,6 +1,5 @@
-import { SYNTH_VOICES } from '../types.ts'
 import type { MixerState, Project, SynthVoice, Track } from '../types.ts'
-import { VOICE_LABELS } from '../music/defaults.ts'
+import { VoiceOptions } from './VoiceOptions.tsx'
 
 interface MixerProps {
   project: Project
@@ -9,9 +8,10 @@ interface MixerProps {
   onMixer: (trackId: string, patch: Partial<MixerState>) => void
   onClear: (trackId: string) => void
   onVoice: (trackId: string, voice: SynthVoice) => void
+  onRemove: (trackId: string) => void
 }
 
-export function Mixer({ project, selectedTrackId, onSelect, onMixer, onClear, onVoice }: MixerProps) {
+export function Mixer({ project, selectedTrackId, onSelect, onMixer, onClear, onVoice, onRemove }: MixerProps) {
   return (
     <section className="rounded-3xl border border-white/8 bg-[#101014] p-4">
       <div className="mb-3 flex items-center justify-between">
@@ -28,6 +28,7 @@ export function Mixer({ project, selectedTrackId, onSelect, onMixer, onClear, on
             onMixer={onMixer}
             onClear={onClear}
             onVoice={onVoice}
+            onRemove={onRemove}
           />
         ))}
       </div>
@@ -42,6 +43,7 @@ function MixerStrip({
   onMixer,
   onClear,
   onVoice,
+  onRemove,
 }: {
   track: Track
   selected: boolean
@@ -49,6 +51,7 @@ function MixerStrip({
   onMixer: (trackId: string, patch: Partial<MixerState>) => void
   onClear: (trackId: string) => void
   onVoice: (trackId: string, voice: SynthVoice) => void
+  onRemove: (trackId: string) => void
 }) {
   return (
     <div
@@ -61,14 +64,14 @@ function MixerStrip({
       {track.kind === 'melodic' && (
         <select
           value={track.voice}
-          onChange={(event) => onVoice(track.id, event.target.value as SynthVoice)}
+          onChange={(event) => {
+            onVoice(track.id, event.target.value as SynthVoice)
+            event.target.blur() // give the keyboard back to the synth keys
+          }}
+          aria-label={`${track.name} sound`}
           className="mb-2 h-8 w-full rounded-lg border border-white/10 bg-[#121218] px-2 text-xs"
         >
-          {SYNTH_VOICES.map((voice) => (
-            <option key={voice} value={voice}>
-              {VOICE_LABELS[voice]}
-            </option>
-          ))}
+          <VoiceOptions />
         </select>
       )}
       <Slider label="Vol" value={track.mixer.volume} onChange={(volume) => onMixer(track.id, { volume })} />
@@ -99,6 +102,15 @@ function MixerStrip({
       >
         Clear
       </button>
+      {track.custom && (
+        <button
+          type="button"
+          onClick={() => onRemove(track.id)}
+          className="mt-1 h-8 w-full rounded-lg bg-[#1c1c24] text-xs font-semibold text-[#ff6b70]"
+        >
+          Remove
+        </button>
+      )}
     </div>
   )
 }

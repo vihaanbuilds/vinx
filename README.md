@@ -7,8 +7,9 @@ This app is an independent project. It is not affiliated with Tesla.
 ## What you get
 
 - Dark touchscreen-style DAW: transport, BPM, swing, key/scale, 16/32-step loops, master volume
-- Drum tracks with a built-in Web Audio drum synth (kick, snare, closed/open hat, clap, rim)
-- Melodic tracks with Saw, Square, FM Bell, Warm Pad, and Pluck voices
+- Drum tracks with a built-in Web Audio drum synth (kick, snare, closed/open hat, clap, rim, low/high tom, crash, ride, shaker, cowbell)
+- 19 synthesized melodic sounds: synths, keys, basses, guitar, strings, brass, flute, mallets, and choir
+- **Add instrument** for extra melodic tracks, each with its own notes and mixer strip
 - Scale-locked piano roll, on-screen keyboard, drum pads, and computer-keyboard mapping
 - AI Audio stem tracks with waveform view, looping, and mixer sends
 - Per-track volume, pan, mute, solo, clear, filter, reverb send, and delay send
@@ -98,7 +99,7 @@ If the backend is not running, the studio stays fully usable. The AI Audio drawe
 1. Press **Play** or Space. A synthwave session is generated on first launch.
 2. Click drum steps or piano-roll cells to edit.
 3. Use **Auto-Generate** to rewrite the full song or just drums, bass, chords, or lead.
-4. Play pads with keys `1-6` and the keyboard with `A W S E D F T G Y H U J K`. `Z` / `X` change octave. `R` toggles record.
+4. Play pads with keys `1-9`, `0`, `-`, `=` and the keyboard with `A W S E D F T G Y H U J K`. `Z` / `X` change octave. `R` toggles record.
 5. Open **AI Audio**, generate a prompt such as `dreamy lo-fi rhodes piano loop at 85 bpm`, then **Add to Track**.
 6. **Export WAV** renders four loops of the current mix in the browser.
 

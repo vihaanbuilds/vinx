@@ -2,7 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { StudioEngine } from '../audio/engine.ts'
 import { computeWaveform, downloadBlob } from '../audio/wav.ts'
 import { generateIntoProject } from '../generator/generate.ts'
-import { createDefaultProject, createStemTrack, emptyDrumSteps, emptyMelodicSteps, resizeTrackSteps } from '../music/defaults.ts'
+import {
+  addInstrumentTrack,
+  createDefaultProject,
+  createStemTrack,
+  emptyDrumSteps,
+  emptyMelodicSteps,
+  resizeTrackSteps,
+  VOICE_LABELS,
+} from '../music/defaults.ts'
 import { snapToScale } from '../music/scales.ts'
 import type { DrumId, GenerateOptions, MixerState, Project, StemClipMeta, SynthVoice, Track } from '../types.ts'
 import {
@@ -204,8 +212,23 @@ export function useStudio() {
   }, [])
 
   const setVoice = useCallback((trackId: string, voice: SynthVoice) => {
-    patchTrack(trackId, { voice })
+    patchTrack(trackId, (track) => ({ ...track, voice, name: track.custom ? VOICE_LABELS[voice] : track.name }))
   }, [patchTrack])
+
+  const addInstrument = useCallback((voice: SynthVoice) => {
+    const id = `inst-${Date.now()}`
+    updateProject((current) => addInstrumentTrack(current, id, voice))
+    setSelectedTrackId(id)
+    setStatus(`Added ${VOICE_LABELS[voice]}`)
+  }, [updateProject])
+
+  const removeInstrument = useCallback((trackId: string) => {
+    updateProject((current) => ({
+      ...current,
+      tracks: current.tracks.filter((track) => track.id !== trackId || !track.custom),
+    }))
+    setSelectedTrackId((selected) => (selected === trackId ? 'lead' : selected))
+  }, [updateProject])
 
   const assignStem = useCallback(async (trackId: string, blob: Blob, name: string, prompt?: string) => {
     const buffer = await engine.decodeAudio(await blob.arrayBuffer())
@@ -307,6 +330,8 @@ export function useStudio() {
     setSteps,
     generate,
     setVoice,
+    addInstrument,
+    removeInstrument,
     assignStem,
     addGeneratedClip,
     exportWav,

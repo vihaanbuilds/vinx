@@ -224,6 +224,12 @@ export class StudioEngine {
 
   private ensureTrackNodes(): void {
     if (!this.ctx || !this.graph) return
+    const ids = new Set(this.project.tracks.map((track) => track.id))
+    for (const [id, nodes] of this.graph.tracks) {
+      if (ids.has(id)) continue
+      for (const node of Object.values(nodes)) node.disconnect()
+      this.graph.tracks.delete(id)
+    }
     for (const track of this.project.tracks) {
       if (this.graph.tracks.has(track.id)) continue
       this.graph.tracks.set(

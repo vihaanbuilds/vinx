@@ -1,5 +1,7 @@
 import { noteName, scaleNotes } from '../music/scales.ts'
-import type { Project, Track } from '../types.ts'
+import { VOICE_LABELS } from '../music/defaults.ts'
+import type { Project, SynthVoice, Track } from '../types.ts'
+import { VoiceOptions } from './VoiceOptions.tsx'
 import { Waveform } from './Waveform.tsx'
 
 interface SequencerProps {
@@ -10,6 +12,7 @@ interface SequencerProps {
   onSelect: (id: string) => void
   onToggleDrum: (trackId: string, step: number) => void
   onToggleNote: (trackId: string, step: number, midi: number) => void
+  onAddInstrument: (voice: SynthVoice) => void
 }
 
 export function Sequencer({
@@ -20,12 +23,27 @@ export function Sequencer({
   onSelect,
   onToggleDrum,
   onToggleNote,
+  onAddInstrument,
 }: SequencerProps) {
   return (
     <section className="overflow-hidden rounded-3xl border border-white/8 bg-[#101014]">
-      <div className="flex items-center justify-between border-b border-white/8 px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 px-4 py-3">
         <h2 className="text-sm font-semibold uppercase tracking-[0.22em] text-[#9a9aa6]">Sequencer</h2>
         <p className="text-xs text-[#9a9aa6]">Click steps to write. Melodic rows stay locked to the current scale.</p>
+        <select
+          value=""
+          onChange={(event) => {
+            onAddInstrument(event.target.value as SynthVoice)
+            event.target.blur() // give the keyboard back to the synth keys
+          }}
+          aria-label="Add instrument"
+          className="h-9 rounded-xl border border-white/10 bg-[#1c1c24] px-3 text-sm font-semibold"
+        >
+          <option value="" disabled>
+            + Add instrument
+          </option>
+          <VoiceOptions />
+        </select>
       </div>
       <div className="overflow-x-auto">
         <div className="min-w-[860px] p-3">
@@ -87,8 +105,8 @@ function TrackLane({
           <span className="h-3 w-3 rounded-full" style={{ background: track.color, boxShadow: `0 0 12px ${track.color}` }} />
           <span className="text-sm font-semibold">{track.name}</span>
         </button>
-        {track.kind === 'melodic' && (
-          <span className="text-xs uppercase tracking-[0.16em] text-[#9a9aa6]">{track.voice}</span>
+        {track.voice && (
+          <span className="text-xs uppercase tracking-[0.16em] text-[#9a9aa6]">{VOICE_LABELS[track.voice]}</span>
         )}
         {track.kind === 'stem' && (
           <span className="text-xs text-[#9a9aa6]">{track.stem ? `${track.stem.duration.toFixed(1)}s clip` : 'Empty stem'}</span>

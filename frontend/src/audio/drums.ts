@@ -28,6 +28,26 @@ export function playDrum(
     case 'rim':
       playRim(ctx, dest, time, vel, noise)
       break
+    case 'tomLow':
+      playTom(ctx, dest, time, vel, 92, 0.42)
+      break
+    case 'tomHigh':
+      playTom(ctx, dest, time, vel, 165, 0.3)
+      break
+    case 'crash':
+      playMetal(ctx, dest, time, vel * 0.09, 420, 5200, 1.5)
+      noiseBurst(ctx, dest, noise, time, vel * 0.4, 1.4, 'highpass', 4200, 0.6)
+      break
+    case 'ride':
+      playMetal(ctx, dest, time, vel * 0.16, 510, 7200, 0.7)
+      noiseBurst(ctx, dest, noise, time, vel * 0.16, 0.05, 'highpass', 6000, 0.7)
+      break
+    case 'shaker':
+      playShaker(ctx, dest, time, vel, noise)
+      break
+    case 'cowbell':
+      playCowbell(ctx, dest, time, vel)
+      break
   }
 }
 
@@ -125,6 +145,94 @@ function playRim(
   noiseBurst(ctx, dest, noise, time, vel * 0.22, 0.04, 'bandpass', 2400, 1.4)
 }
 
+function playTom(
+  ctx: BaseAudioContext,
+  dest: AudioNode,
+  time: number,
+  vel: number,
+  freq: number,
+  decay: number,
+): void {
+  const osc = ctx.createOscillator()
+  const gain = ctx.createGain()
+  osc.type = 'triangle'
+  osc.frequency.setValueAtTime(freq * 1.7, time)
+  osc.frequency.exponentialRampToValueAtTime(freq, time + 0.08)
+  gain.gain.setValueAtTime(vel * 0.8, time)
+  gain.gain.exponentialRampToValueAtTime(0.001, time + decay)
+  osc.connect(gain)
+  gain.connect(dest)
+  osc.start(time)
+  osc.stop(time + decay + 0.02)
+}
+
+/** Clashing square waves with the lows removed: the body of a cymbal. */
+function playMetal(
+  ctx: BaseAudioContext,
+  dest: AudioNode,
+  time: number,
+  level: number,
+  base: number,
+  cutoff: number,
+  decay: number,
+): void {
+  const filter = ctx.createBiquadFilter()
+  filter.type = 'highpass'
+  filter.frequency.value = cutoff
+  const gain = ctx.createGain()
+  gain.gain.setValueAtTime(level, time)
+  gain.gain.exponentialRampToValueAtTime(0.0001, time + decay)
+  filter.connect(gain)
+  gain.connect(dest)
+  for (const ratio of [1, 1.342, 1.503, 1.853, 2.546, 2.71]) {
+    const osc = ctx.createOscillator()
+    osc.type = 'square'
+    osc.frequency.setValueAtTime(base * ratio, time)
+    osc.connect(filter)
+    osc.start(time)
+    osc.stop(time + decay + 0.02)
+  }
+}
+
+function playShaker(ctx: BaseAudioContext, dest: AudioNode, time: number, vel: number, noise: AudioBuffer): void {
+  const src = ctx.createBufferSource()
+  src.buffer = noise
+  const filter = ctx.createBiquadFilter()
+  filter.type = 'bandpass'
+  filter.frequency.value = 6200
+  filter.Q.value = 1.1
+  const gain = ctx.createGain()
+  gain.gain.setValueAtTime(0.001, time)
+  gain.gain.exponentialRampToValueAtTime(vel * 0.6, time + 0.025)
+  gain.gain.exponentialRampToValueAtTime(0.001, time + 0.11)
+  src.connect(filter)
+  filter.connect(gain)
+  gain.connect(dest)
+  src.start(time)
+  src.stop(time + 0.13)
+}
+
+function playCowbell(ctx: BaseAudioContext, dest: AudioNode, time: number, vel: number): void {
+  const filter = ctx.createBiquadFilter()
+  filter.type = 'bandpass'
+  filter.frequency.value = 900
+  filter.Q.value = 1.2
+  const gain = ctx.createGain()
+  gain.gain.setValueAtTime(vel * 0.36, time)
+  gain.gain.exponentialRampToValueAtTime(vel * 0.11, time + 0.05)
+  gain.gain.exponentialRampToValueAtTime(0.001, time + 0.32)
+  filter.connect(gain)
+  gain.connect(dest)
+  for (const freq of [540, 800]) {
+    const osc = ctx.createOscillator()
+    osc.type = 'square'
+    osc.frequency.setValueAtTime(freq, time)
+    osc.connect(filter)
+    osc.start(time)
+    osc.stop(time + 0.34)
+  }
+}
+
 function noiseBurst(
   ctx: BaseAudioContext,
   dest: AudioNode,
@@ -138,6 +246,7 @@ function noiseBurst(
 ): void {
   const src = ctx.createBufferSource()
   src.buffer = noise
+  src.loop = duration > 0.9 // the noise buffer is one second long
   const filter = ctx.createBiquadFilter()
   filter.type = type
   filter.frequency.setValueAtTime(frequency, time)
